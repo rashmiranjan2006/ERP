@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronex</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../frontend/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <div>
+                <a href="../frontend/index.html" class="back-link">
+                    <span class="material-icons-outlined">arrow_back</span>
+                    Back to Home
+                </a>
+                <div class="hero-content">
+                    <div class="logo-section">
+                        <div class="logo-icon">
+                            <span class="material-icons-outlined" style="color: #001f54;">school</span>
+                        </div>
+                        <div class="logo-text">Chronex</div>
+                    </div>
+                    <h1 class="hero-title">Enterprise Resource Planning</h1>
+                    <p class="hero-description">AI-powered timetable generation, mess demand prediction, and seamless operations management for modern educational institutions.</p>
+                </div>
+            </div>
+            <div class="left-footer">
+                © 2024 Chronex <span>•</span> Privacy <span>•</span> Terms
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="form-card">
+                <div class="toggle-container" id="toggleContainer">
+                    <div class="slider-bg"></div>
+                    <button class="toggle-btn active" id="signInToggle">Sign In</button>
+                    <button class="toggle-btn" id="signUpToggle">Sign Up</button>
+                </div>
+
+                <div id="signInForm" class="form-wrapper active-form">
+                    <h2 class="form-heading">Welcome Back</h2>
+                    <p class="form-subheading">Enter your credentials to access your dashboard</p>
+
+                    <label class="role-label">Select Your Role</label>
+                    <div class="role-group">
+                        <div class="role-option active">
+                            <span class="role-title">Student</span>
+                            <span class="role-desc">View schedules</span>
+                        </div>
+                        <div class="role-option">
+                            <span class="role-title">Teacher</span>
+                            <span class="role-desc">Manage classes</span>
+                        </div>
+                        <div class="role-option">
+                            <span class="role-title">Admin</span>
+                            <span class="role-desc">Full control</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Email</label>
+                        <div class="input-field-wrapper">
+                            <span class="material-icons-outlined input-icon">mail_outline</span>
+                            <input type="email" class="input-field" placeholder="you@institution.edu">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <div class="input-field-wrapper">
+                            <span class="material-icons-outlined input-icon">lock_outlined</span>
+                            <input type="password" class="input-field" placeholder="••••••••">
+                            <span class="material-icons-outlined password-toggle">visibility_outlined</span>
+                        </div>
+                    </div>
+
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                    <button class="submit-btn">Sign In</button>
+                    <p class="switch-form-link">Don't have an account? <a href="#" id="switchToSignUp">Sign Up</a></p>
+                </div>
+
+                <div id="signUpForm" class="form-wrapper">
+                    <h2 class="form-heading">Create Account</h2>
+                    <p class="form-subheading">Fill in your details to get started</p>
+
+                    <label class="role-label">Select Your Role</label>
+                    <div class="role-group">
+                        <div class="role-option active">
+                            <span class="role-title">Student</span>
+                            <span class="role-desc">View schedules</span>
+                        </div>
+                        <div class="role-option">
+                            <span class="role-title">Teacher</span>
+                            <span class="role-desc">Manage classes</span>
+                        </div>
+                        <div class="role-option">
+                            <span class="role-title">Admin</span>
+                            <span class="role-desc">Full control</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Full Name</label>
+                        <div class="input-field-wrapper">
+                            <span class="material-icons-outlined input-icon">person_outline</span>
+                            <input type="text" class="input-field" placeholder="John Doe">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Email</label>
+                        <div class="input-field-wrapper">
+                            <span class="material-icons-outlined input-icon">mail_outline</span>
+                            <input type="email" class="input-field" placeholder="you@institution.edu">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <div class="input-field-wrapper">
+                            <span class="material-icons-outlined input-icon">lock_outlined</span>
+                            <input type="password" class="input-field" placeholder="••••••••">
+                            <span class="material-icons-outlined password-toggle">visibility_outlined</span>
+                        </div>
+                    </div>
+
+                    <button class="submit-btn">Create Account</button>
+                    <p class="switch-form-link">Already have an account? <a href="#" id="switchToSignIn">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../frontend/js/main.js"></script>
+    <script>
+    // Password show/hide logic for all password fields (Material Icons compatible)
+    document.querySelectorAll('.input-group .input-field-wrapper').forEach(wrapper => {
+        const passwordInput = wrapper.querySelector('input[type="password"], input[type="text"]');
+        const toggleIcon = wrapper.querySelector('.password-toggle');
+        if (passwordInput && toggleIcon) {
+            toggleIcon.style.position = 'absolute';
+            toggleIcon.style.right = '16px';
+            toggleIcon.style.top = '50%';
+            toggleIcon.style.transform = 'translateY(-50%)';
+            toggleIcon.style.cursor = 'pointer';
+            toggleIcon.addEventListener('click', function() {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    toggleIcon.textContent = 'visibility_off';
+                    toggleIcon.classList.remove('material-icons-outlined');
+                    toggleIcon.classList.add('material-icons');
+                } else {
+                    passwordInput.type = 'password';
+                    toggleIcon.textContent = 'visibility_outlined';
+                    toggleIcon.classList.remove('material-icons');
+                    toggleIcon.classList.add('material-icons-outlined');
+                }
+            });
+        }
+    });
+    </script>
+</body>
+</html>

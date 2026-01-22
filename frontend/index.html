@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronex | Next-Gen ERP</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #001f54; /* Navy blue */
+            --secondary: #003366; /* Darker blue */
+            --bg: #fff; /* White background */
+            --glass: rgba(0, 31, 84, 0.04); /* Subtle navy glass */
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            overflow-x: hidden;
+        }
+
+        /* Hero Section & Background */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            position: relative;
+        }
+
+        /* Abstract Grid Overlay */
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: linear-gradient(rgba(0, 31, 84, 0.10) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 31, 84, 0.10) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 1;
+        }
+
+        nav {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            padding: 2rem;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--primary);
+            background: none;
+            -webkit-background-clip: initial;
+            -webkit-text-fill-color: initial;
+        }
+
+        .content {
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: #003366;
+            margin-bottom: 2rem;
+        }
+
+        /* The 3D Module Container */
+        .modules-container {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .module-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid #003366;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 200px;
+            box-shadow: 0 2px 12px rgba(0,31,84,0.06);
+            transition: box-shadow 0.3s;
+        }
+
+        .module-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 24px rgba(0, 31, 84, 0.10);
+        }
+
+        .module-card i {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* CTA Button */
+        .btn-get-started {
+            padding: 1.2rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 5;
+        }
+
+        .btn-get-started:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.6);
+        }
+        .module-label {
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: var(--primary);
+            margin-top: 0.5rem;
+            letter-spacing: 0.5px;
+            text-transform: none;
+        }
+
+            /* 3D Cloud Styles */
+            .cloud {
+                position: fixed;
+                z-index: 3;
+                width: 120px;
+                height: 70px;
+                background: linear-gradient(145deg, #e0e7ef 60%, #b6c6e3 100%);
+                border-radius: 50% 50% 60% 60% / 60% 60% 50% 50%;
+                box-shadow:
+                    0 8px 32px 0 rgba(0,31,84,0.10),
+                    0 1.5px 0 0 #fff,
+                    0 0 40px 10px #b6c6e3;
+                filter: drop-shadow(0 8px 24px #b6c6e3);
+                opacity: 0.92;
+                animation: floatCloud 7s ease-in-out infinite;
+            }
+            .cloud-top-left {
+                top: 24px;
+                left: 24px;
+                transform: scale(1.1) rotate(-8deg);
+                animation-delay: 0s;
+            }
+            .cloud-top-right {
+                top: 32px;
+                right: 32px;
+                transform: scale(1.05) rotate(7deg);
+                animation-delay: 1.5s;
+            }
+            .cloud-bottom-left {
+                bottom: 32px;
+                left: 32px;
+                transform: scale(1.08) rotate(6deg);
+                animation-delay: 3s;
+            }
+            .cloud-bottom-right {
+                bottom: 24px;
+                right: 24px;
+                transform: scale(1.13) rotate(-5deg);
+                animation-delay: 2s;
+            }
+            @keyframes floatCloud {
+                0% { filter: drop-shadow(0 8px 24px #b6c6e3); transform: translateY(0) scale(1) rotate(var(--cloud-rot,0deg)); }
+                50% { filter: drop-shadow(0 16px 32px #b6c6e3); transform: translateY(-12px) scale(1.04) rotate(var(--cloud-rot,0deg)); }
+                100% { filter: drop-shadow(0 8px 24px #b6c6e3); transform: translateY(0) scale(1) rotate(var(--cloud-rot,0deg)); }
+            }
+
+            /* Extra clouds for filled frame */
+            .cloud-mid { position: fixed; z-index: 2; opacity: 0.85; }
+            .cloud-mid-1 { top: 18%; left: 8%; width: 110px; height: 60px; transform: scale(1.05) rotate(-4deg); animation-delay: 1.2s; }
+            .cloud-mid-2 { top: 30%; right: 10%; width: 130px; height: 75px; transform: scale(1.12) rotate(6deg); animation-delay: 2.7s; }
+            .cloud-mid-3 { top: 60%; left: 12%; width: 100px; height: 55px; transform: scale(0.95) rotate(2deg); animation-delay: 3.5s; }
+            .cloud-mid-4 { bottom: 18%; right: 14%; width: 120px; height: 70px; transform: scale(1.08) rotate(-7deg); animation-delay: 4.2s; }
+            .cloud-mid-5 { top: 50%; left: 45%; width: 140px; height: 80px; transform: scale(1.18) rotate(3deg); animation-delay: 2.2s; }
+            .cloud-mid-6 { bottom: 30%; right: 40%; width: 100px; height: 60px; transform: scale(1.02) rotate(-2deg); animation-delay: 3.8s; }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Chronex</div>
+    </nav>
+
+    <!-- 3D Clouds filling the frame -->
+    <div class="cloud cloud-top-left"></div>
+    <div class="cloud cloud-top-right"></div>
+    <div class="cloud cloud-bottom-left"></div>
+    <div class="cloud cloud-bottom-right"></div>
+    <div class="cloud cloud-mid cloud-mid-1"></div>
+    <div class="cloud cloud-mid cloud-mid-2"></div>
+    <div class="cloud cloud-mid cloud-mid-3"></div>
+    <div class="cloud cloud-mid cloud-mid-4"></div>
+    <div class="cloud cloud-mid cloud-mid-5"></div>
+    <div class="cloud cloud-mid cloud-mid-6"></div>
+
+    <div class="hero">
+
+        <div class="content">
+            <h1>Enterprise Resource Planning.</h1>
+            <p>Sync your entire workflow with the world's most intuitive 3D ERP ecosystem.</p>
+            
+                <div class="modules-container">
+                    <div class="module-card">
+                        <i data-lucide="bar-chart-3" size="40"></i>
+                        <div class="module-label">Analytics</div>
+                    </div>
+                    <div class="module-card">
+                        <i data-lucide="box" size="40"></i>
+                        <div class="module-label">Inventory</div>
+                    </div>
+                    <div class="module-card">
+                        <i data-lucide="users" size="40"></i>
+                        <div class="module-label">HRM</div>
+                    </div>
+                </div>
+
+
+            <a href="../frontend/login.html"><button class="btn-get-started">Get Started</button></a>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
