@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+        <link rel="stylesheet" href="/css/dashboard.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TimetableAI - Smart Scheduling</title>
@@ -21,6 +22,7 @@
     </style>
 </head>
 <body class="flex min-h-screen">
+        <script src="/js/main.js"></script>
     <!-- Sidebar Toggle Button -->
     <button id="sidebarToggle" class="absolute top-4 left-4 z-30 bg-blue-600 text-white px-2 py-1 rounded-lg shadow-lg focus:outline-none lg:hidden">
         <i data-lucide="menu"></i>
@@ -143,8 +145,9 @@
                         <div class="bg-green-100 text-green-700 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2">
                             <i data-lucide="check-circle-2" class="w-4 h-4"></i> Optimized
                         </div>
-                        <button class="bg-slate-900 text-white px-6 py-2.5 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-800 shadow-lg shadow-slate-200">
+                        <button id="generateTimetableBtn" class="bg-slate-900 text-white px-6 py-2.5 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-800 shadow-lg shadow-slate-200">
                             <i data-lucide="wand-2" class="w-4 h-4 text-blue-400"></i> Generate Timetable
+                            <span id="generateTimetableLoading" style="display:none;" class="ml-2 animate-spin">⏳</span>
                         </button>
                     </div>
                 </div>
@@ -153,26 +156,26 @@
                     <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
                         <div class="bg-blue-50 w-10 h-10 rounded-lg flex items-center justify-center mb-4"><i data-lucide="graduation-cap" class="text-blue-600 w-5 h-5"></i></div>
                         <p class="text-gray-500 text-sm font-medium">Total Classes</p>
-                        <h4 class="text-3xl font-bold text-gray-900 mt-1">24</h4>
-                        <p class="text-xs text-gray-400 mt-1">Across 4 departments</p>
+                        <h4 class="text-3xl font-bold text-gray-900 mt-1" id="dashboard-total-classes">0</h4>
+                        <p class="text-xs text-gray-400 mt-1">Across all grades</p>
                     </div>
                     <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow relative">
                         <span class="absolute top-6 right-6 text-green-600 bg-green-50 text-[10px] font-bold px-2 py-0.5 rounded-full">+5%</span>
                         <div class="bg-gray-50 w-10 h-10 rounded-lg flex items-center justify-center mb-4"><i data-lucide="users" class="text-gray-600 w-5 h-5"></i></div>
                         <p class="text-gray-500 text-sm font-medium">Faculty Members</p>
-                        <h4 class="text-3xl font-bold text-gray-900 mt-1">45</h4>
+                        <h4 class="text-3xl font-bold text-gray-900 mt-1" id="dashboard-total-faculty">0</h4>
                         <p class="text-xs text-gray-400 mt-1">Full-time & visiting</p>
                     </div>
                     <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
                         <div class="bg-gray-50 w-10 h-10 rounded-lg flex items-center justify-center mb-4"><i data-lucide="building-2" class="text-gray-600 w-5 h-5"></i></div>
                         <p class="text-gray-500 text-sm font-medium">Rooms & Labs</p>
-                        <h4 class="text-3xl font-bold text-gray-900 mt-1">12</h4>
-                        <p class="text-xs text-gray-400 mt-1">92% utilization</p>
+                        <h4 class="text-3xl font-bold text-gray-900 mt-1" id="dashboard-total-rooms">0</h4>
+                        <p class="text-xs text-gray-400 mt-1">Room/Lab availability</p>
                     </div>
                     <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
                         <div class="bg-green-50 w-10 h-10 rounded-lg flex items-center justify-center mb-4"><i data-lucide="check-circle" class="text-green-600 w-5 h-5"></i></div>
                         <p class="text-gray-500 text-sm font-medium">Conflicts Resolved</p>
-                        <h4 class="text-3xl font-bold text-gray-900 mt-1">0</h4>
+                        <h4 class="text-3xl font-bold text-gray-900 mt-1" id="dashboard-total-conflicts">0</h4>
                         <p class="text-xs text-gray-400 mt-1">AI-optimized schedule</p>
                     </div>
                 </div>
@@ -230,17 +233,295 @@
             </section>
 
             <section id="admin-control" class="view-section space-y-6">
-                <div class="bg-white border border-gray-100 rounded-2xl p-6 flex items-center justify-between card-shadow">
-                    <div class="flex items-center gap-6">
-                        <div class="bg-amber-50 text-amber-600 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 border border-amber-100"><i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Pending</div>
-                        <p class="text-sm font-semibold text-gray-500">Total entries: <span class="text-gray-900">0</span></p>
+                <div class="bg-white border border-gray-100 rounded-2xl p-6 flex flex-col md:flex-row md:items-center md:justify-between card-shadow gap-4">
+                    <div class="flex items-center gap-6 flex-wrap">
+                        <div class="bg-amber-50 text-amber-600 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 border border-amber-100"><i data-lucide="sliders" class="w-3 h-3"></i> Constraints</div>
+                        <p class="text-sm font-semibold text-gray-500">Total: <span class="text-gray-900" id="constraints-count">0</span></p>
+                        <div>
+                            <label for="constraintSemesterFilter" class="text-xs font-bold mr-2">Semester:</label>
+                            <select id="constraintSemesterFilter" class="border border-gray-200 rounded-lg px-2 py-1 text-sm">
+                                <option value="">All</option>
+                                <option value="1">1st Sem</option>
+                                <option value="2">2nd Sem</option>
+                                <option value="3">3rd Sem</option>
+                                <option value="4">4th Sem</option>
+                                <option value="5">5th Sem</option>
+                                <option value="6">6th Sem</option>
+                                <option value="7">7th Sem</option>
+                                <option value="8">8th Sem</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-gray-50"><i data-lucide="history" class="w-4 h-4"></i> History</button>
-                        <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-gray-50"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Constraints</button>
-                        <button class="bg-slate-900 text-white px-5 py-2 rounded-lg font-bold text-sm flex items-center gap-2"><i data-lucide="wand-2" class="w-4 h-4"></i> Generate Timetable</button>
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <button id="addConstraintBtn" class="px-4 py-2 border border-gray-200 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-gray-50"><i data-lucide="plus" class="w-5 h-5"></i> Add</button>
+                        <button id="historyBtn" class="px-4 py-2 border border-gray-200 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-gray-50"><i data-lucide="clock" class="w-5 h-5"></i> History</button>
                     </div>
                 </div>
+                <div class="bg-white border border-gray-100 rounded-2xl p-6 card-shadow mt-4">
+                    <h4 class="font-bold text-gray-900 mb-4">Current Constraints</h4>
+                    <table class="min-w-full text-sm text-left">
+                        <thead><tr class="text-xs text-gray-500 uppercase bg-gray-50">
+                            <th>Name</th><th>Type</th><th>Value</th><th>Enabled</th><th>Description</th><th>Actions</th>
+                        </tr></thead>
+                        <tbody id="constraintsTableBody"><tr><td colspan="6" class="text-center text-gray-400">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+                <!-- Constraint Modal -->
+                <div id="constraintModal" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+                                    <div class="bg-white rounded-xl p-8 shadow-lg w-96 relative">
+                                        <button id="closeConstraintModal" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
+                                        <h3 class="text-lg font-bold mb-2" id="constraintModalTitle">Add Constraint</h3>
+                                        <form id="constraintForm" class="space-y-3">
+                                            <input type="hidden" id="constraintId">
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1">Semester</label>
+                                                <select id="constraintSemester" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required>
+                                                    <option value="">Select Semester</option>
+                                                    <option value="1">1st Sem</option>
+                                                    <option value="2">2nd Sem</option>
+                                                    <option value="3">3rd Sem</option>
+                                                    <option value="4">4th Sem</option>
+                                                    <option value="5">5th Sem</option>
+                                                    <option value="6">6th Sem</option>
+                                                    <option value="7">7th Sem</option>
+                                                    <option value="8">8th Sem</option>
+                                                </select>
+                                            </div>
+                                            <div><label class="block text-xs font-bold mb-1">Name</label><input id="constraintName" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required></div>
+                                            <div><label class="block text-xs font-bold mb-1">Type</label><input id="constraintType" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required></div>
+                                            <div><label class="block text-xs font-bold mb-1">Value</label><input id="constraintValue" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"></div>
+                                            <div><label class="block text-xs font-bold mb-1">Description</label><input id="constraintDescription" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"></div>
+                                            <div class="flex items-center gap-2"><input type="checkbox" id="constraintEnabled" checked><label for="constraintEnabled" class="text-xs">Enabled</label></div>
+                                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold text-sm w-full">Save Constraint</button>
+                                        </form>
+                                    </div>
+                                                <!-- History Modal -->
+                                                <div id="historyModal" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+                                                    <div class="bg-white rounded-xl p-8 shadow-lg w-[32rem] max-w-full relative">
+                                                        <button id="closeHistoryModal" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
+                                                        <h3 class="text-lg font-bold mb-4">Constraint History (Semester-wise)</h3>
+                                                        <div id="historyContent" class="max-h-96 overflow-y-auto">
+                                                            <!-- History content will be loaded here -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Add Faculty Modal -->
+                                                <div id="addFacultyModal" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+                                                    <div class="bg-white rounded-xl p-8 shadow-lg w-96 relative">
+                                                        <button id="closeAddFacultyModal" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
+                                                        <h3 class="text-lg font-bold mb-2">Add Faculty</h3>
+                                                        <form id="addFacultyForm" class="space-y-3">
+                                                            <div><label class="block text-xs font-bold mb-1">Name</label><input id="facultyName" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required></div>
+                                                            <div><label class="block text-xs font-bold mb-1">Email</label><input id="facultyEmail" type="email" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required></div>
+                                                            <div><label class="block text-xs font-bold mb-1">College ID</label><input id="facultyCollegeId" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required></div>
+                                                            <div><label class="block text-xs font-bold mb-1">Department</label><input id="facultyDepartment" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required></div>
+                                                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold text-sm w-full">Add Faculty</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                </div>
+
+                <!-- Subject-Faculty-Room Assignment Card -->
+                                <!-- Registration Form for Semester, Faculties, Subjects, Rooms, Labs -->
+                                <div class="bg-white border border-blue-200 rounded-2xl p-8 card-shadow mt-8 mb-8">
+                                    <h3 class="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2"><i data-lucide="clipboard-list" class="w-6 h-6 text-blue-500"></i> Registration Form (Semester Setup)</h3>
+                                    <form id="semesterRegistrationForm" class="grid grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-xs font-bold mb-1">Semester</label>
+                                            <select id="regSemester" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required>
+                                                <option value="">Select Semester</option>
+                                                <option value="1">1st Sem</option>
+                                                <option value="2">2nd Sem</option>
+                                                <option value="3">3rd Sem</option>
+                                                <option value="4">4th Sem</option>
+                                                <option value="5">5th Sem</option>
+                                                <option value="6">6th Sem</option>
+                                                <option value="7">7th Sem</option>
+                                                <option value="8">8th Sem</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <label class="block text-xs font-bold mb-1">Faculties (Name, Subject, Type)</label>
+                                            <div id="regFacultiesContainer" class="space-y-2">
+                                                <!-- Faculty rows will be added dynamically -->
+                                            </div>
+                                            <div class="flex gap-2 mt-2">
+                                                <button type="button" id="addFacultyRowBtn" class="px-3 py-1 bg-blue-100 text-blue-700 rounded text-xs font-bold">+ Add Faculty</button>
+                                                <button type="button" id="bulkFacultyBtn" class="px-3 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">Bulk Upload</button>
+                                            </div>
+                                            <!-- Bulk Faculty Modal -->
+                                            <div id="bulkFacultyModal" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+                                                <div class="bg-white rounded-xl p-6 shadow-lg w-96 relative">
+                                                    <button id="closeBulkFacultyModal" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
+                                                    <h3 class="text-lg font-bold mb-2">Bulk Upload Faculties (CSV)</h3>
+                                                    <textarea id="bulkFacultyTextarea" class="w-full border border-gray-200 rounded-lg p-2 text-sm mb-2" rows="6" placeholder="Name,Subject\nJohn Doe,Math\n..."></textarea>
+                                                    <button id="parseBulkFacultyBtn" class="bg-blue-600 text-white px-4 py-2 rounded font-bold">Add Faculties</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <label class="block text-xs font-bold mb-1">Subjects (with Credits)</label>
+                                            <div id="regSubjectsContainer" class="space-y-2">
+                                                <!-- Subject rows will be added dynamically -->
+                                            </div>
+                                            <div class="flex gap-2 mt-2">
+                                                <button type="button" id="addSubjectRowBtn" class="px-3 py-1 bg-blue-100 text-blue-700 rounded text-xs font-bold">+ Add Subject</button>
+                                                <button type="button" id="bulkSubjectBtn" class="px-3 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">Bulk Upload</button>
+                                            </div>
+                                            <!-- Bulk Subject Modal -->
+                                            <div id="bulkSubjectModal" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+                                                <div class="bg-white rounded-xl p-6 shadow-lg w-96 relative">
+                                                    <button id="closeBulkSubjectModal" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
+                                                    <h3 class="text-lg font-bold mb-2">Bulk Upload Subjects (CSV)</h3>
+                                                    <textarea id="bulkSubjectTextarea" class="w-full border border-gray-200 rounded-lg p-2 text-sm mb-2" rows="6" placeholder="Name,Credits\nMathematics,4\n..."></textarea>
+                                                    <button id="parseBulkSubjectBtn" class="bg-blue-600 text-white px-4 py-2 rounded font-bold">Add Subjects</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <label class="block text-xs font-bold mb-1">Rooms (Section, Room)</label>
+                                            <div id="regRoomsContainer" class="space-y-2">
+                                                <!-- Room rows will be added dynamically -->
+                                            </div>
+                                            <div class="flex gap-2 mt-2">
+                                                <button type="button" id="addRoomRowBtn" class="px-3 py-1 bg-blue-100 text-blue-700 rounded text-xs font-bold">+ Add Room</button>
+                                                <button type="button" id="bulkRoomBtn" class="px-3 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">Bulk Upload</button>
+                                            </div>
+                                            <!-- Bulk Room Modal -->
+                                            <div id="bulkRoomModal" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+                                                <div class="bg-white rounded-xl p-6 shadow-lg w-96 relative">
+                                                    <button id="closeBulkRoomModal" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
+                                                    <h3 class="text-lg font-bold mb-2">Bulk Upload Rooms (CSV)</h3>
+                                                    <textarea id="bulkRoomTextarea" class="w-full border border-gray-200 rounded-lg p-2 text-sm mb-2" rows="6" placeholder="Section,Room\nCSE-A,Room 101\n..."></textarea>
+                                                    <button id="parseBulkRoomBtn" class="bg-blue-600 text-white px-4 py-2 rounded font-bold">Add Rooms</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold mb-1">Labs (with Room)</label>
+                                            <div id="regLabsContainer" class="space-y-2">
+                                                <!-- Lab rows will be added dynamically -->
+                                            </div>
+                                            <div class="flex gap-2 mt-2">
+                                                <button type="button" id="addLabRowBtn" class="px-3 py-1 bg-blue-100 text-blue-700 rounded text-xs font-bold">+ Add Lab</button>
+                                                <button type="button" id="bulkLabBtn" class="px-3 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">Bulk Upload</button>
+                                            </div>
+                                            <!-- Bulk Lab Modal -->
+                                            <div id="bulkLabModal" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+                                                <div class="bg-white rounded-xl p-6 shadow-lg w-96 relative">
+                                                    <button id="closeBulkLabModal" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
+                                                    <h3 class="text-lg font-bold mb-2">Bulk Upload Labs (CSV)</h3>
+                                                    <textarea id="bulkLabTextarea" class="w-full border border-gray-200 rounded-lg p-2 text-sm mb-2" rows="6" placeholder="Name,Room\nPhysics Lab,Lab 1\n..."></textarea>
+                                                    <button id="parseBulkLabBtn" class="bg-blue-600 text-white px-4 py-2 rounded font-bold">Add Labs</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-span-2 flex justify-end">
+                                            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold text-sm">Register Semester</button>
+                                        </div>
+                                    </form>
+                                </div>
+                <div class="bg-white border border-gray-100 rounded-2xl p-6 card-shadow mt-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-gray-900">Subject-Faculty-Room Assignment</h4>
+                        <div class="flex items-center gap-3">
+                            <label for="assignmentSemesterFilter" class="text-xs font-bold text-gray-500">Semester:</label>
+                            <select id="assignmentSemesterFilter" class="border border-gray-200 rounded-lg px-2 py-1 text-sm">
+                                <option value="">All</option>
+                                <option value="1">1st Sem</option>
+                                <option value="2">2nd Sem</option>
+                                <option value="3">3rd Sem</option>
+                                <option value="4">4th Sem</option>
+                                <option value="5">5th Sem</option>
+                                <option value="6">6th Sem</option>
+                                <option value="7">7th Sem</option>
+                                <option value="8">8th Sem</option>
+                            </select>
+                            <button id="addAssignmentBtn" class="px-4 py-2 border border-gray-200 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-gray-50">
+                                <i data-lucide="plus" class="w-5 h-5"></i> Add Assignment
+                            </button>
+                        </div>
+                    </div>
+                    <table class="min-w-full text-sm text-left">
+                        <thead>
+                            <tr class="text-xs text-gray-500 uppercase bg-gray-50">
+                                <th>Subject</th>
+                                <th>Faculty</th>
+                                <th>Theory/Lab</th>
+                                <th>Room</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignmentTableBody">
+                            <tr><td colspan="6" class="text-center text-gray-400">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="flex justify-end mt-4">
+                        <button id="generateTimetableBtn" class="bg-green-600 text-white px-6 py-2 rounded-lg font-bold text-sm flex items-center gap-2">
+                            <i data-lucide="play-circle" class="w-5 h-5"></i> Generate Timetable
+                        </button>
+                        <span id="generateTimetableLoading" style="display:none;" class="ml-3 text-gray-500 text-sm">Generating...</span>
+                    </div>
+                </div>
+                <!-- Assignment Modal -->
+                                <div id="assignmentModal" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+                                    <div class="bg-white rounded-xl p-8 shadow-lg w-96 relative">
+                                        <button id="closeAssignmentModal" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
+                                        <h3 class="text-lg font-bold mb-2" id="assignmentModalTitle">Add Assignment</h3>
+                                        <form id="assignmentForm" class="space-y-3">
+                                            <input type="hidden" id="assignmentId">
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1">Semester</label>
+                                                <select id="assignmentSemester" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required>
+                                                    <option value="">Select Semester</option>
+                                                    <option value="1">1st Sem</option>
+                                                    <option value="2">2nd Sem</option>
+                                                    <option value="3">3rd Sem</option>
+                                                    <option value="4">4th Sem</option>
+                                                    <option value="5">5th Sem</option>
+                                                    <option value="6">6th Sem</option>
+                                                    <option value="7">7th Sem</option>
+                                                    <option value="8">8th Sem</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1">Section</label>
+                                                <input type="text" id="assignmentSection" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="e.g. CSE-A" required />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1">Subject</label>
+                                                <select id="assignmentSubject" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required>
+                                                    <option value="">Select Subject</option>
+                                                    <!-- Populate dynamically -->
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1">Faculty</label>
+                                                <select id="assignmentFaculty" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required>
+                                                    <option value="">Select Faculty</option>
+                                                    <!-- Populate dynamically -->
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1">Theory/Lab</label>
+                                                <select id="assignmentType" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required>
+                                                    <option value="Theory">Theory</option>
+                                                    <option value="Lab">Lab</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1">Room</label>
+                                                <select id="assignmentRoom" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" required>
+                                                    <option value="">Select Room</option>
+                                                    <!-- Populate dynamically -->
+                                                </select>
+                                            </div>
+                                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold text-sm w-full">Save Assignment</button>
+                                        </form>
+                                    </div>
+                                </div>
+
                 <div class="flex items-center gap-4">
                     <span class="text-sm text-gray-400 font-medium">Section:</span>
                     <select class="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm font-bold focus:ring-2 focus:ring-blue-500 outline-none w-48"><option>All Sections</option></select>
@@ -483,8 +764,54 @@
                             </div>
                         </div>
                         <div class="mt-8 flex justify-end">
-                            <button class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold text-sm shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all">Save Changes</button>
+                            <button id="saveProfileBtn" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold text-sm shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all">Save Changes</button>
                         </div>
+                    <script>
+                    // Profile save logic for settings
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const saveBtn = document.getElementById('saveProfileBtn');
+                        if (saveBtn) {
+                            saveBtn.addEventListener('click', async function(e) {
+                                e.preventDefault();
+                                // Collect info
+                                const section = saveBtn.closest('.bg-white');
+                                const name = section.querySelector('input[type="text"]:not([value^="CLG"])').value;
+                                const email = section.querySelector('input[type="email"]').value;
+                                const phone = section.querySelector('input[type="tel"]').value;
+                                const collegeId = section.querySelector('input[type="text"][value^="CLG"]').value;
+                                const about = section.querySelector('textarea').value;
+                                // Profile photo (optional, not handled here)
+                                const payload = { name, email, phone, college_id: collegeId, about };
+                                try {
+                                    const res = await fetch('http://localhost:5000/api/update_profile', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        credentials: 'include',
+                                        body: JSON.stringify(payload)
+                                    });
+                                    const data = await res.json();
+                                    if (res.ok) {
+                                        // Update header icon and profile panel
+                                        const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+                                        document.getElementById('profileIcon').innerText = initials;
+                                        // Profile panel (if open)
+                                        const profileData = document.getElementById('profileData');
+                                        if (profileData) {
+                                            profileData.querySelector('div.w-16').innerText = initials;
+                                            profileData.querySelector('.text-lg').innerText = name;
+                                            profileData.querySelector('.text-sm.text-gray-500').innerText = email;
+                                        }
+                                        alert('Profile updated!');
+                                    } else {
+                                        alert(data.message || 'Failed to update profile.');
+                                    }
+                                } catch (err) {
+                                    alert('Error saving profile.');
+                                }
+                            });
+                        }
+                    });
+                    </script>
                     </div>
                 </div>
 
@@ -957,4 +1284,172 @@
         }
     </script>
 </body>
+
+<!-- Chatbot Floating Button and Chat Window -->
+<style>
+    #chatbot-btn {
+        position: fixed;
+        bottom: 32px;
+        right: 32px;
+        width: 64px;
+        height: 64px;
+        background: #18191a;
+        border-radius: 50%;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 9999;
+        border: 3px solid #b71c1c;
+        transition: box-shadow 0.2s;
+    }
+    #chatbot-btn:hover {
+        box-shadow: 0 8px 32px rgba(183,28,28,0.25);
+    }
+    #chatbot-btn svg {
+        width: 36px;
+        height: 36px;
+        display: block;
+    }
+    #chatbot-window {
+        position: fixed;
+        bottom: 110px;
+        right: 32px;
+        width: 340px;
+        max-width: 90vw;
+        height: 420px;
+        background: #232323;
+        border-radius: 18px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+        display: none;
+        flex-direction: column;
+        z-index: 10000;
+        overflow: hidden;
+    }
+    #chatbot-header {
+        background: #b71c1c;
+        color: #fff;
+        padding: 14px 18px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    #chatbot-close {
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1.3rem;
+        cursor: pointer;
+    }
+    #chatbot-messages {
+        flex: 1;
+        padding: 16px;
+        overflow-y: auto;
+        color: #fff;
+        font-size: 0.98rem;
+    }
+    #chatbot-input-area {
+        display: flex;
+        border-top: 1px solid #333;
+        background: #18191a;
+        padding: 10px;
+    }
+    #chatbot-input {
+        flex: 1;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 1rem;
+        background: #232323;
+        color: #fff;
+        margin-right: 8px;
+    }
+    #chatbot-send {
+        background: #b71c1c;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    #chatbot-send:hover {
+        background: #d32f2f;
+    }
+</style>
+
+<div id="chatbot-btn" title="Chatbot">
+    <!-- Red/black shield SVG icon -->
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="24" cy="24" r="24" fill="#18191a"/>
+        <path d="M12 12V25.5C12 32.5 24 36 24 36C24 36 36 32.5 36 25.5V12L24 8L12 12Z" fill="#b71c1c"/>
+    </svg>
+</div>
+<div id="chatbot-window">
+    <div id="chatbot-header">
+        Chatbot
+        <button id="chatbot-close">×</button>
+    </div>
+    <div id="chatbot-messages">
+        <div style="color:#aaa;">Hi! How can I help you today?</div>
+    </div>
+    <form id="chatbot-input-area" autocomplete="off">
+        <input id="chatbot-input" type="text" placeholder="Type your message..." autocomplete="off" />
+        <button id="chatbot-send" type="submit">Send</button>
+    </form>
+</div>
+<script>
+    const chatbotBtn = document.getElementById('chatbot-btn');
+    const chatbotWindow = document.getElementById('chatbot-window');
+    const chatbotClose = document.getElementById('chatbot-close');
+    const chatbotMessages = document.getElementById('chatbot-messages');
+    const chatbotInput = document.getElementById('chatbot-input');
+    const chatbotInputArea = document.getElementById('chatbot-input-area');
+
+    // Hide chatbot if on settings page (robust: check pathname, hash, and DOM)
+    // Only hide chatbot if the current page is the settings page (by URL)
+    function isSettingsPage() {
+        return (
+            window.location.pathname.toLowerCase().includes('settings') ||
+            window.location.hash.toLowerCase().includes('settings')
+        );
+    }
+
+
+    function updateChatbotIconVisibility() {
+        if (isSettingsPage()) {
+            if (chatbotBtn) chatbotBtn.style.display = 'none';
+            // If the chat window is open, also hide it for consistency
+            if (chatbotWindow && chatbotWindow.style.display === 'flex') chatbotWindow.style.display = 'none';
+        } else {
+            if (chatbotBtn) chatbotBtn.style.display = '';
+        }
+    }
+
+    updateChatbotIconVisibility();
+
+    window.addEventListener('hashchange', updateChatbotIconVisibility);
+    window.addEventListener('popstate', updateChatbotIconVisibility);
+
+    if (!isSettingsPage()) {
+        chatbotBtn.onclick = () => chatbotWindow.style.display = 'flex';
+        chatbotClose.onclick = () => chatbotWindow.style.display = 'none';
+        chatbotInputArea.onsubmit = function(e) {
+            e.preventDefault();
+            const msg = chatbotInput.value.trim();
+            if (!msg) return;
+            chatbotMessages.innerHTML += `<div style='margin:8px 0;text-align:right;'><span style='background:#b71c1c;color:#fff;padding:6px 12px;border-radius:12px 12px 2px 12px;display:inline-block;'>${msg}</span></div>`;
+            chatbotInput.value = '';
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            setTimeout(() => {
+                chatbotMessages.innerHTML += `<div style='margin:8px 0;text-align:left;'><span style='background:#232323;color:#fff;padding:6px 12px;border-radius:12px 12px 12px 2px;display:inline-block;'>I'm a demo bot. (No backend yet)</span></div>`;
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            }, 600);
+        };
+    }
+</script>
 </html>

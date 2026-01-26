@@ -3,37 +3,373 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chronex</title>
+    <title>CampusIQ Login / Sign Up</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
-    
-    <link rel="stylesheet" href="../frontend/css/style.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-blue: #0a1a3c; /* Navy Blue */
+            --dark-blue: #2351a2;   /* Lighter Navy */
+            --text-dark: #0a1a3c;   /* Navy for text */
+            --text-gray: #2351a2;   /* Lighter Navy for secondary text */
+            --text-light-gray: #6B7280;
+            --bg-light: #fff;       /* White background */
+            --border-color: #e5e7eb;
+            --white: #fff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            background-color: var(--bg-light);
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* --- Left Panel --- */
+        .left-panel {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            color: var(--white);
+            padding: 40px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 60px;
+        }
+
+        .back-link .material-icons-outlined {
+            margin-right: 8px;
+            font-size: 20px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .logo-icon {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 12px;
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 24px;
+            max-width: 500px;
+        }
+
+        .hero-description {
+            font-size: 18px;
+            line-height: 1.6;
+            opacity: 0.9;
+            max-width: 500px;
+        }
+
+        .hero-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .left-footer {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* --- Right Panel --- */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: var(--bg-light);
+        }
+
+        .form-card {
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(10, 26, 60, 0.08);
+            width: 100%;
+            max-width: 480px;
+            min-height: 650px;
+        }
+
+        /* Toggle Slider */
+        .toggle-container {
+            background-color: #eaf0fa;
+            border-radius: 12px;
+            padding: 4px;
+            position: relative;
+            display: flex;
+            margin-bottom: 32px;
+        }
+
+        .slider-bg {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            background-color: var(--white);
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+            box-shadow: 0 2px 8px rgba(10, 26, 60, 0.08);
+        }
+
+        .toggle-container.signup-active .slider-bg {
+            left: 50%;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-gray);
+            cursor: pointer;
+            z-index: 2;
+            position: relative;
+        }
+
+        .toggle-btn.active {
+            color: var(--text-dark);
+        }
+
+        /* Form Content */
+        .form-heading {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .form-subheading {
+            color: var(--text-gray);
+            margin-bottom: 24px;
+            font-size: 15px;
+        }
+
+        .role-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .role-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .role-option {
+            flex: 1;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .role-option.active {
+            border-color: var(--primary-blue);
+            background-color: #EFF6FF;
+        }
+
+        .role-title {
+            font-weight: 700;
+            display: block;
+            font-size: 14px;
+        }
+
+        .role-desc {
+            font-size: 11px;
+            color: var(--text-gray);
+        }
+
+        /* --- UPDATED INPUT STYLES --- */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .input-field-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            color: var(--text-light-gray);
+            pointer-events: none;
+        }
+
+        .input-field {
+            width: 100%;
+            /* Left padding for lock icon, Right padding for eye icon */
+            padding: 14px 48px 14px 48px; 
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-blue);
+        }
+
+        /* Fixed the Right corner alignment for password eye */
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-light-gray);
+            user-select: none;
+            z-index: 5; /* Ensures it sits above the input */
+            font-size: 22px;
+        }
+
+        .password-toggle:hover {
+            color: var(--text-dark);
+        }
+
+        .forgot-password {
+            display: block;
+            text-align: right;
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 24px;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--dark-blue);
+        }
+
+        .switch-form-link {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+
+        .switch-form-link a {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .form-wrapper {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .form-wrapper.active-form {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) {
+            .container { flex-direction: column; height: auto; }
+            .left-panel { min-height: 350px; padding: 40px 24px; }
+            .hero-title { font-size: 32px; }
+            .right-panel { padding: 20px; }
+            .form-card { padding: 30px 20px; }
+        }
+    </style>
 </head>
 <body>
+
     <div class="container">
         <div class="left-panel">
             <div>
-                <a href="../frontend/index.html" class="back-link">
-                    <span class="material-icons-outlined">arrow_back</span>
-                    Back to Home
-                </a>
+                <a href="/" class="back-link"><span class="material-icons-outlined">arrow_back</span>Back to Home</a>
                 <div class="hero-content">
                     <div class="logo-section">
-                        <div class="logo-icon">
-                            <span class="material-icons-outlined" style="color: #001f54;">school</span>
-                        </div>
-                        <div class="logo-text">Chronex</div>
+                        <div class="logo-icon"><span class="material-icons-outlined" style="color: white;">school</span></div>
+                        <div class="logo-text">CampusIQ</div>
                     </div>
-                    <h1 class="hero-title">Enterprise Resource Planning</h1>
-                    <p class="hero-description">AI-powered timetable generation, mess demand prediction, and seamless operations management for modern educational institutions.</p>
+                    <h1 class="hero-title">Smart Campus Management</h1>
+                    <p class="hero-description">AI-powered timetable generation, mess demand prediction, and seamless operations management.</p>
                 </div>
             </div>
-            <div class="left-footer">
-                © 2024 Chronex <span>•</span> Privacy <span>•</span> Terms
-            </div>
+            <div class="left-footer">© 2024 CampusIQ • Privacy • Terms</div>
         </div>
 
         <div class="right-panel">
@@ -47,28 +383,19 @@
                 <div id="signInForm" class="form-wrapper active-form">
                     <h2 class="form-heading">Welcome Back</h2>
                     <p class="form-subheading">Enter your credentials to access your dashboard</p>
-
+                    
                     <label class="role-label">Select Your Role</label>
                     <div class="role-group">
-                        <div class="role-option active">
-                            <span class="role-title">Student</span>
-                            <span class="role-desc">View schedules</span>
-                        </div>
-                        <div class="role-option">
-                            <span class="role-title">Teacher</span>
-                            <span class="role-desc">Manage classes</span>
-                        </div>
-                        <div class="role-option">
-                            <span class="role-title">Admin</span>
-                            <span class="role-desc">Full control</span>
-                        </div>
+                        <div class="role-option active"><span class="role-title">Student</span><span class="role-desc">Schedules</span></div>
+                        <div class="role-option"><span class="role-title">Teacher</span><span class="role-desc">Classes</span></div>
+                        <div class="role-option"><span class="role-title">Admin</span><span class="role-desc">Control</span></div>
                     </div>
 
                     <div class="input-group">
                         <label class="input-label">Email</label>
                         <div class="input-field-wrapper">
                             <span class="material-icons-outlined input-icon">mail_outline</span>
-                            <input type="email" class="input-field" placeholder="you@institution.edu">
+                            <input id="login-email" type="email" class="input-field" placeholder="you@institution.edu">
                         </div>
                     </div>
 
@@ -76,13 +403,13 @@
                         <label class="input-label">Password</label>
                         <div class="input-field-wrapper">
                             <span class="material-icons-outlined input-icon">lock_outlined</span>
-                            <input type="password" class="input-field" placeholder="••••••••">
-                            <span class="material-icons-outlined password-toggle">visibility_outlined</span>
+                            <input id="login-password" type="password" class="input-field" placeholder="••••••••">
+                            <span class="material-icons password-toggle">visibility_off</span>
                         </div>
                     </div>
 
                     <a href="#" class="forgot-password">Forgot password?</a>
-                    <button class="submit-btn">Sign In</button>
+                    <button type="submit" class="submit-btn">Sign In</button>
                     <p class="switch-form-link">Don't have an account? <a href="#" id="switchToSignUp">Sign Up</a></p>
                 </div>
 
@@ -92,25 +419,16 @@
 
                     <label class="role-label">Select Your Role</label>
                     <div class="role-group">
-                        <div class="role-option active">
-                            <span class="role-title">Student</span>
-                            <span class="role-desc">View schedules</span>
-                        </div>
-                        <div class="role-option">
-                            <span class="role-title">Teacher</span>
-                            <span class="role-desc">Manage classes</span>
-                        </div>
-                        <div class="role-option">
-                            <span class="role-title">Admin</span>
-                            <span class="role-desc">Full control</span>
-                        </div>
+                        <div class="role-option active"><span class="role-title">Student</span><span class="role-desc">Schedules</span></div>
+                        <div class="role-option"><span class="role-title">Teacher</span><span class="role-desc">Classes</span></div>
+                        <div class="role-option"><span class="role-title">Admin</span><span class="role-desc">Control</span></div>
                     </div>
 
                     <div class="input-group">
                         <label class="input-label">Full Name</label>
                         <div class="input-field-wrapper">
                             <span class="material-icons-outlined input-icon">person_outline</span>
-                            <input type="text" class="input-field" placeholder="John Doe">
+                            <input id="signup-name" type="text" class="input-field" placeholder="John Doe">
                         </div>
                     </div>
 
@@ -118,7 +436,7 @@
                         <label class="input-label">Email</label>
                         <div class="input-field-wrapper">
                             <span class="material-icons-outlined input-icon">mail_outline</span>
-                            <input type="email" class="input-field" placeholder="you@institution.edu">
+                            <input id="signup-email" type="email" class="input-field" placeholder="you@institution.edu">
                         </div>
                     </div>
 
@@ -126,45 +444,79 @@
                         <label class="input-label">Password</label>
                         <div class="input-field-wrapper">
                             <span class="material-icons-outlined input-icon">lock_outlined</span>
-                            <input type="password" class="input-field" placeholder="••••••••">
-                            <span class="material-icons-outlined password-toggle">visibility_outlined</span>
+                            <input id="signup-password" type="password" class="input-field" placeholder="••••••••">
+                            <span class="material-icons password-toggle">visibility_off</span>
                         </div>
                     </div>
 
-                    <button class="submit-btn">Create Account</button>
+                    <button type="submit" class="submit-btn">Create Account</button>
                     <p class="switch-form-link">Already have an account? <a href="#" id="switchToSignIn">Sign In</a></p>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="../frontend/js/main.js"></script>
     <script>
-    // Password show/hide logic for all password fields (Material Icons compatible)
-    document.querySelectorAll('.input-group .input-field-wrapper').forEach(wrapper => {
-        const passwordInput = wrapper.querySelector('input[type="password"], input[type="text"]');
-        const toggleIcon = wrapper.querySelector('.password-toggle');
-        if (passwordInput && toggleIcon) {
-            toggleIcon.style.position = 'absolute';
-            toggleIcon.style.right = '16px';
-            toggleIcon.style.top = '50%';
-            toggleIcon.style.transform = 'translateY(-50%)';
-            toggleIcon.style.cursor = 'pointer';
-            toggleIcon.addEventListener('click', function() {
-                if (passwordInput.type === 'password') {
-                    passwordInput.type = 'text';
-                    toggleIcon.textContent = 'visibility_off';
-                    toggleIcon.classList.remove('material-icons-outlined');
-                    toggleIcon.classList.add('material-icons');
-                } else {
-                    passwordInput.type = 'password';
-                    toggleIcon.textContent = 'visibility_outlined';
-                    toggleIcon.classList.remove('material-icons');
-                    toggleIcon.classList.add('material-icons-outlined');
-                }
+        document.addEventListener('DOMContentLoaded', () => {
+            const signInToggle = document.getElementById('signInToggle');
+            const signUpToggle = document.getElementById('signUpToggle');
+            const toggleContainer = document.getElementById('toggleContainer');
+            const signInForm = document.getElementById('signInForm');
+            const signUpForm = document.getElementById('signUpForm');
+
+            // --- Form Switch Logic ---
+            const showSignUp = () => {
+                toggleContainer.classList.add('signup-active');
+                signInToggle.classList.remove('active');
+                signUpToggle.classList.add('active');
+                signInForm.classList.remove('active-form');
+                signUpForm.classList.add('active-form');
+            };
+
+            const showSignIn = () => {
+                toggleContainer.classList.remove('signup-active');
+                signUpToggle.classList.remove('active');
+                signInToggle.classList.add('active');
+                signUpForm.classList.remove('active-form');
+                signInForm.classList.add('active-form');
+            };
+
+            signUpToggle.addEventListener('click', showSignUp);
+            signInToggle.addEventListener('click', showSignIn);
+            document.getElementById('switchToSignUp').onclick = (e) => { e.preventDefault(); showSignUp(); };
+            document.getElementById('switchToSignIn').onclick = (e) => { e.preventDefault(); showSignIn(); };
+
+            // --- Role Selection Logic ---
+            document.querySelectorAll('.role-group').forEach(group => {
+                const options = group.querySelectorAll('.role-option');
+                options.forEach(option => {
+                    option.addEventListener('click', () => {
+                        options.forEach(opt => opt.classList.remove('active'));
+                        option.classList.add('active');
+                    });
+                });
             });
-        }
-    });
-    </script>
+
+            // --- Password Visibility Logic (UPDATED) ---
+            document.querySelectorAll('.password-toggle').forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    const inputField = this.parentElement.querySelector('input');
+                    
+                    if (inputField.type === 'password') {
+                        // Show password
+                        inputField.type = 'text';
+                        // Update icon to "Open Eye" (visibility)
+                        this.textContent = 'visibility';
+                    } else {
+                        // Hide password
+                        inputField.type = 'password';
+                        // Update icon to "Closed Eye" (visibility_off)
+                        this.textContent = 'visibility_off';
+                    }
+                });
+            });
+        });
+</script>
+<script src="/js/auth.js"></script>
 </body>
 </html>
