@@ -1,4 +1,3 @@
-
 # Chronex ERP System
 
 ## Main Objective
@@ -53,12 +52,25 @@ Chronex is a next-generation ERP (Enterprise Resource Planning) system designed 
 3. Navigate through the dashboard, manage timetables, export data, and update your profile/settings.
 4. Use Admin Control to manage constraints and generate optimized timetables.
 
-## Recent Updates
-- Full backend/frontend integration for timetable generation and constraints management
-- Real-time dashboard stats and notifications
-- Example constraints inserted and ready to use
-- All database tables created and verified
-- Admin UI for constraints CRUD
+## Recent Updates (Jan 2026)
+- Dashboard now shows total classes and faculty per semester (not just totals)
+- Added backend API to clear all rooms and references instantly
+- Registration form and assignment UI improved for dynamic row logic and error handling
+- Subject dropdown in assignment card now filters by selected semester
+- requirements.txt updated with all necessary dependencies (Flask, flask-cors, mysql-connector-python, python-dotenv, requests, or-tools)
+- Bugfixes: Room/subject/faculty cleanup, dashboard stats accuracy, and notification panel logic
+
+## Setup
+1. Install Python dependencies:
+   ```bash
+   pip install -r backend/requirements.txt
+   ```
+2. Configure your MySQL database and .env file as per backend/config.py
+3. Run the backend:
+   ```bash
+   python backend/app.py
+   ```
+4. Open frontend/index.html or dashboards/admin_dashboard.html in your browser
 
 ## Next Steps / Possible Enhancements
 - Advanced conflict resolution and analytics
